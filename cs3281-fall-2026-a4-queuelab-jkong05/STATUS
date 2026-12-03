@@ -1,0 +1,32 @@
+Justin Kong
+justin.i.kong@vanderbilt.edu
+
+Task 0:
+- Done: built project and stepped through fifo_sched
+
+Task 1:
+- Impl and added scheduler to Makefile
+- Job queue is kept ordered by remaining size, ties broken by lower job id, using sim_job_queue_enqueue_in_order() w/ comparison function
+- no TIMER events
+- known bugs: none
+- todo: test simultaneous arrivals, equal-size jobs, and the lecture batch (A=9, B=3, C=3)
+
+Task 2:
+- impl and added to Makefile
+- queue ordered by remaining_size
+- on each arrival, running job is charged for elapsed time and re-inserted
+- preempts only if the head has strictly less remaining work
+- known bugs: none
+
+Task 3:
+- impl and added to Makefile
+- uses context->quantum. 1 event / dispatch
+- on a timer, charges exactly 1 quantum, moves job to tail, and runs new head with a fresh quantum. arrivals never preempt
+- uses 1e-9 tolerance for "more than an quantum left"
+- tested using lecture practice test and example.txt
+- known bugs: none
+
+Task 4:
+- results saves in RESULTS
+- debug flags turned off in schedulers
+- known bugs: none

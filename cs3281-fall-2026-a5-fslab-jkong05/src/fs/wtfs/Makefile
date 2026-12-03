@@ -1,0 +1,2 @@
+
+obj-y += wtfs_bind.o wtfs_access.o wtfs_util.o wtfs_bitmap_layer.o wtfs_inode_layer.o wtfs_file_layer.o wtfs_directory_layer.o wtfs_path_layer.o wtfs_checkdisk.o wtfs_integration_tests.o wtfs_unit_tests.o wtfs_shell_cmds.o

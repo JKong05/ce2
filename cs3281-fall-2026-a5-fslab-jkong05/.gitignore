@@ -1,0 +1,40 @@
+*.o
+*.swp
+*.cmd
+tags
+# CS 3281: .config is the lab's kernel configuration and must be committed
+.config.old
+.vscode/
+*.bin
+*.iso
+*.img
+!configs/boot-extra/wtfs/**/*
+!ramdisk.img
+*.syms
+*.bc
+*.ll
+qemu.log
+serial.out
+
+# Ignore CLion project files
+.idea/
+
+# ignore the user binary output location
+/user/out
+/root/*
+
+# Other Nautilus stuff
+include/config
+.kconfig.d
+include/autoconf.h
+nautilus.secs
+scripts/basic/docproc
+scripts/basic/fixdep
+scripts/basic/split-include
+scripts/format_secs
+scripts/format_syms
+scripts/kconfig/conf
+scripts/kconfig/lxdialog/lxdialog
+scripts/kconfig/mconf
+user/lib/ulib.a
+scripts/kconfig/*.o.d

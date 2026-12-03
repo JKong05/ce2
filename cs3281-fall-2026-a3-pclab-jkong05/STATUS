@@ -1,0 +1,13 @@
+Name: Justin Kong
+Task 1 (spinlock): done, atomic_exchange + atomic_store
+Task 2 (spinlock ring): done, passes runtests.sh spinlock x3
+Task 3 (mutex ring): done, Mutex + not_full/not_empty condition variables.
+Task 4 (semaphore ring): done, Three semaphores (mutex, slots_available,
+  items_available). Wait on the counting semaphore before the mutex so a
+  thread never sleeps while holding the mutex.
+
+Timings (one run each):
+./harness 1 1 1 100000     spinlock 0.017 s    mutex 1.493 s
+./harness 16 16 16 200000  spinlock 1.335 s    mutex 0.325 s
+
+Many-to-many: mutex was faster, since 32 threads on 2 cores means spinners waste whole time slices, while mutex waiters just sleep and let other threads run.

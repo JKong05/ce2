@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Build and run NK for the Filesystem Lab (CS 3281).
+#
+# Adapted for Vanderbilt CS 3281 (2026, Mohammad Kavousi) from the Northwestern
+# CS 343 script: the check for Northwestern's servers, their tool path and the
+# NVMe drive are gone, and extra arguments now reach QEMU.
+#
+# Anything you add on the command line is passed on to QEMU.
+#   ./run | tee serial.out   also keep a copy of everything NK prints in serial.out
+#   ./run -display none      no window, output only: you cannot type NK commands
+#                            this way
+
+# Exit on any errors
+set -e
+
+# the kernel's build system cannot handle a path that contains a space
+case "$PWD" in
+    *[[:space:]]*)
+        echo "run: the path of this folder contains a space; move the repository to a path without spaces" >&2
+        exit 1;;
+esac
+
+# hack: delete `src/asm/ramdisk.o` so the root filesystem gets updated
+# (we use a RAM filesystem to avoid complications)
+rm -f src/asm/ramdisk.o
+
+# build the kernel and the isoimage for it. The old image is removed first:
+# make reports success even when the image step fails, and we must not boot
+# a kernel that does not contain your latest code.
+rm -f nautilus.iso
+make isoimage -j "$(nproc)"
+if [ ! -s nautilus.iso ]; then
+    echo "run: the kernel compiled, but no boot image (nautilus.iso) was made." >&2
+    echo "     Are grub-pc-bin, xorriso and mtools installed? Is the disk full?" >&2
+    exit 1
+fi
+
+# Run the kernel in QEMU. Everything NK prints also goes to this terminal.
+qemu-system-x86_64 \
+    -machine q35 \
+    -m 2G \
+    -smp 1 \
+    -drive file=nautilus.iso,media=cdrom,id=cd,format=raw,if=none \
+    -device ide-cd,drive=cd,bootindex=0 \
+    -serial stdio -vga std \
+    -D qemu.log \
+    "$@"

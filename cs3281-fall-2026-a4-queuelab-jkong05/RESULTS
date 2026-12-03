@@ -1,0 +1,66 @@
+Justin Kong
+justin.i.kong@vanderbilt.edu
+
+Results
+
+Table 1: default quantum (0.01 s), mean turnaround / mean response (seconds)
+
+scheduler    expexp0.1             expexp0.95            expexp1.5
+             turnaround  response turnaround  response turnaround  response
+fifo_sched   0.1195      0.0130    22.112      21.100   309.359     307.760
+sjf_sched    0.1189      0.0123    7.269       6.256    97.444      95.846
+stcf_sched   0.1133      0.0035    6.605       4.840    97.028      95.028
+rr_sched     0.1203      0.0007    22.117      0.204    310.743     1.913
+
+
+Table 2: rr_sched on expexp0.95
+
+quantum  mean turnaround  mean response  timer interrupts  job dispatches
+0.01     22.117           0.204          99661             99749
+0.1      22.103           1.956          9521              10427
+1.0      22.048           13.200         572               1560
+
+(a) Turnaround and response. On expexp0.95, SJF and STCF reduce mean
+turnaround from FIFO's 22.11 to 7.27 and 6.61, because running short jobs
+first keeps them from waiting behind long ones, and STCF does slightly better
+than SJF because it can also preempt a long job that has only just started.
+Round robin does not help turnaround at all, with a mean of 22.12 that is
+nearly identical to FIFO's, since every job is spread across many turns and
+finishes late. What round robin does provide is the best response time by a
+wide margin, 0.204 compared with 21.10 for FIFO and 4.84 for STCF, because
+each new job reaches the CPU within one pass through the queue. The two
+metrics therefore rank the policies differently: by turnaround the order is
+STCF, SJF, then FIFO and RR, while by response it is RR, STCF, SJF, then FIFO,
+which is the same effect that slide 22 shows with three equal jobs.
+
+(b) The effect of load. At expexp0.1 the CPU is mostly idle, so jobs rarely
+wait and all four schedulers produce a mean turnaround between 0.113 and
+0.120, which means the choice of policy hardly matters. At expexp0.95 a queue
+forms and the policy becomes consequential, with FIFO at 22.11 and STCF at
+6.61. At expexp1.5 the system is overloaded and the backlog dominates, with
+FIFO at 309.36 and STCF at 97.03, and SJF and STCF end up nearly identical
+(97.44 and 97.03). Round robin keeps its response time small at every load
+(0.0007, 0.204, and 1.913), but its turnaround follows FIFO's at each one
+(0.120, 22.12, and 310.74).
+
+(c) The effect of the quantum. On expexp0.95, increasing the quantum makes
+round robin's response time worse, from 0.204 at 0.01 to 1.956 at 0.1 and
+13.200 at 1.0, because a job must wait through a full pass of quanta before
+its first turn. The number of dispatches falls sharply over the same range,
+from 99749 to 10427 to 1560, compared with only 989 jobs. Turnaround barely
+moves (22.117, 22.103, and 22.048) and approaches FIFO's 22.112. A small
+quantum therefore buys responsiveness at the cost of many more dispatches,
+while a large quantum behaves increasingly like FIFO.
+
+(d) The cost of a context switch. The simulator treats a dispatch as free, so
+round robin at q=0.01 appears to perform 99749 dispatches, roughly 100 per
+job, at no cost. If a switch consumed time, the schedulers with the most
+dispatches would be affected the most: round robin at small quanta would see
+its turnaround, response, waiting time, and finish time all increase, which
+matters because expexp0.95 is already close to capacity, and STCF would be
+affected to a lesser degree (1486 dispatches for 989 jobs). FIFO and SJF
+perform one dispatch per job (989), so their numbers would barely change.
+Timer interrupts should not be confused with context switches, since round
+robin on expexp0.1 had 10061 timer interrupts but only 2121 dispatches, as the
+expired job was often the only one in the queue and simply kept running. The
+dispatch count is the closer measure of switching cost.
